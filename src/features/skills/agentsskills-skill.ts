@@ -48,6 +48,9 @@ const AgentsSkillsSkillFrontmatterSchema = z.looseObject({
   // `.agents/skills/` (e.g. pi). Emitted only on explicit opt-in; see
   // `toAgentsSkillsInvocationField`.
   "disable-model-invocation": z.optional(z.boolean()),
+  // Trae documents the matching user-side gate. The shared `.agents/skills/`
+  // output never writes it; see `extraFrontmatter`.
+  "user-invocable": z.optional(z.boolean()),
 });
 
 export type AgentsSkillsSkillFrontmatter = z.infer<typeof AgentsSkillsSkillFrontmatterSchema>;
@@ -440,6 +443,21 @@ export class AgentsSkillsSkill extends ToolSkill {
     return this.toRulesyncSkillWith(rulesyncFrontmatter);
   }
 
+  /**
+   * Tool-specific frontmatter written when this target emits a skill.
+   *
+   * Subclasses override this when their tool supports fields the shared Agent
+   * Skills output deliberately omits. Trae, for example, reads the invocation
+   * gates from its own `.trae/skills/` directory but is not the shared
+   * `.agents/skills/` root, so the base class would drop them. Returning an
+   * empty object (the default) leaves every other location unchanged.
+   */
+  protected static extraFrontmatter(
+    _rulesyncFrontmatter: RulesyncSkillFrontmatter,
+  ): Record<string, unknown> {
+    return {};
+  }
+
   static fromRulesyncSkill({
     outputRoot = process.cwd(),
     rulesyncSkill,
@@ -457,6 +475,7 @@ export class AgentsSkillsSkill extends ToolSkill {
       ...toSpecConformantAgentSkillFields(resolveAgentsSkillsSection(rulesyncFrontmatter)),
       ...(isSharedAgentSkillsRoot(settablePaths.relativeDirPath) &&
         toAgentsSkillsInvocationField(rulesyncFrontmatter.agentsskills)),
+      ...this.extraFrontmatter(rulesyncFrontmatter),
     };
 
     AgentsSkillsSkill.reportSpecViolations({

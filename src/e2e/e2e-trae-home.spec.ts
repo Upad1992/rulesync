@@ -18,6 +18,8 @@ const writeSources = async (projectDir: string): Promise<void> => {
       "name: generated-skill",
       'description: "Generated skill"',
       'targets: ["*"]',
+      "disable-model-invocation: true",
+      "user-invocable: false",
       "---",
       "Generated Trae skill.",
     ].join("\n"),
@@ -64,9 +66,12 @@ describe("E2E: Trae CN user directory", () => {
       env: { HOME_DIR: homeDir },
     });
 
-    expect(
-      await readFileContent(join(homeDir, ".trae-cn", "skills", "generated-skill", "SKILL.md")),
-    ).toContain("Generated Trae skill");
+    const skillContent = await readFileContent(
+      join(homeDir, ".trae-cn", "skills", "generated-skill", "SKILL.md"),
+    );
+    expect(skillContent).toContain("Generated Trae skill");
+    expect(skillContent).toContain("disable-model-invocation: true");
+    expect(skillContent).toContain("user-invocable: false");
     expect(
       await readFileContent(join(homeDir, ".trae-cn", "commands", "generated-command.md")),
     ).toContain("Generated Trae command");
@@ -86,9 +91,12 @@ describe("E2E: Trae CN user directory", () => {
       env: { HOME_DIR: homeDir },
     });
 
-    expect(
-      await readFileContent(join(homeDir, ".trae", "skills", "generated-skill", "SKILL.md")),
-    ).toContain("Generated Trae skill");
+    const skillContent = await readFileContent(
+      join(homeDir, ".trae", "skills", "generated-skill", "SKILL.md"),
+    );
+    expect(skillContent).toContain("Generated Trae skill");
+    expect(skillContent).toContain("disable-model-invocation: true");
+    expect(skillContent).toContain("user-invocable: false");
     expect(
       await readFileContent(join(homeDir, ".trae", "commands", "generated-command.md")),
     ).toContain("Generated Trae command");
